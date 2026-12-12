@@ -34,6 +34,18 @@ A **preference** is anything softer than a must-have.
 
 Read [evaluate](references/evaluate.md) and [review](references/review.md) before scoring a job.`;
 
+/** Body lines of a skillMd() file: the four frontmatter lines and the final newline are not body lines. */
+const bodyLinesOf = (text) => text.replace(/\n$/, "").split("\n").length - 4;
+
+/** A SKILL.md whose body is exactly `lines` real lines, padded with filler after the router text. */
+function skillMdOfBodyLength(lines) {
+  const filler = (count) => Array.from({ length: count }, (_, index) => `- step ${index + 1}`).join("\n");
+  // The filler follows a blank line, so it adds one line more than the filler lines it holds.
+  const text = skillMd(`${SEARCH_BODY}\n\n${filler(lines - bodyLinesOf(skillMd(SEARCH_BODY)) - 1)}`);
+  assert.equal(bodyLinesOf(text), lines);
+  return text;
+}
+
 const BASE_FILES = {
   "scripts/shared-rules.md": `${SHARED_RULES}\n`,
   "plugins/techjobs/.claude-plugin/plugin.json": JSON.stringify({ name: "techjobs", version: "1.2.3" }, null, 2),
@@ -221,16 +233,38 @@ describe("scripts/validate-package.mjs", () => {
     assert.match(stderr, /skills\/vn-job-search\/SKILL\.md: missing link target references\/missing\.md/);
   });
 
-  // The validator only warns past MAX_BODY_LINES, so this pins today's behaviour: a long router is
-  // reported on stderr but still exits 0. A test that expected a failure would need the check to fail.
-  it("warns, without failing, when a SKILL.md body is over 200 lines", () => {
-    const filler = Array.from({ length: 210 }, (_, index) => `- step ${index + 1}`).join("\n");
+  // MAX_BODY_LINES is 200: the trailing newline of the body does not count, so 200 lines pass.
+  it("passes, without a warning, when a SKILL.md body is exactly 200 lines", () => {
     const root = makePackage({
-      "plugins/techjobs/skills/vn-job-search/SKILL.md": skillMd(`${SEARCH_BODY}\n\n${filler}`),
+      "plugins/techjobs/skills/vn-job-search/SKILL.md": skillMdOfBodyLength(200),
     });
     const { status, stdout, stderr } = run(root);
     assert.equal(status, 0, stderr);
-    assert.match(stderr, /^warning: skills\/vn-job-search\/SKILL\.md: body is \d+ lines; move detail to references\/$/m);
+    assert.equal(stderr, "");
     assert.match(stdout, /^OK: 2 skills/);
+  });
+
+  it("fails when a SKILL.md body is 201 lines", () => {
+    const root = makePackage({
+      "plugins/techjobs/skills/vn-job-search/SKILL.md": skillMdOfBodyLength(201),
+    });
+    const { status, stderr } = run(root);
+    assert.equal(status, 1);
+    assert.match(
+      stderr,
+      /^error: skills\/vn-job-search\/SKILL\.md: body is 201 lines \(max 200\); move detail to references\/$/m,
+    );
+  });
+
+  it("fails when a SKILL.md body is 210 lines", () => {
+    const root = makePackage({
+      "plugins/techjobs/skills/vn-job-search/SKILL.md": skillMdOfBodyLength(210),
+    });
+    const { status, stderr } = run(root);
+    assert.equal(status, 1);
+    assert.match(
+      stderr,
+      /^error: skills\/vn-job-search\/SKILL\.md: body is 210 lines \(max 200\); move detail to references\/$/m,
+    );
   });
 });
