@@ -4,6 +4,7 @@
 //   node scripts/validate-package.mjs                       # tools checked against skills/techjobs/SKILL.md (the mirror)
 //   node scripts/validate-package.mjs --skill-md <path|url> # e.g. http://localhost:3000/SKILL.md from job-hub `npm run dev`
 //   node scripts/validate-package.mjs --fix                 # rewrite each skill's shared-rules block from scripts/shared-rules.md
+//   node scripts/validate-package.mjs --root <dir>          # check another package root; tests/ points this at a fixture
 //
 // The tool check is what enforces the release order: a vn-* skill may only name tools that
 // techjobs.vn documents. The mirror on main follows production, so a skill that uses new tools
@@ -13,11 +14,14 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const pluginRoot = path.join(root, "plugins/techjobs");
 const args = process.argv.slice(2);
 const fix = args.includes("--fix");
 const skillMdArg = args.includes("--skill-md") ? args[args.indexOf("--skill-md") + 1] : null;
+const rootArg = args.includes("--root") ? args[args.indexOf("--root") + 1] : null;
+const root = rootArg
+  ? path.resolve(rootArg)
+  : path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const pluginRoot = path.join(root, "plugins/techjobs");
 
 const errors = [];
 const warnings = [];
