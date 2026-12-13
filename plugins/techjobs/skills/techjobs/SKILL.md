@@ -9,7 +9,7 @@ TechJobs.vn indexes open tech jobs from companies hiring in Vietnam, refreshed h
 
 ## 1. Connect
 
-Work out which agent you are, then do the matching step. If you cannot run commands yourself, give the user the steps for their app, word for word.
+Work out which agent you are, then find the matching step. Every step adds TechJobs to that agent's own MCP settings, a change that stays after this chat. So first tell the user the command or file edit and which settings it changes, and do it only after they say yes; they can also run it themselves. If you cannot run commands yourself, give the user the steps for their app, word for word.
 
 | Agent | What to do |
 |---|---|
@@ -25,7 +25,7 @@ No API key and no sign-in are needed to connect.
 
 **Optional: personal API key** (Cursor, scripts, clients that cannot do the OAuth sign-in). The user creates a key at https://techjobs.vn/account/api-keys (read-only or read-write; shown once), keeps it themselves, outside the chat, and the client sends it as a header: `Authorization: Bearer YOUR_API_KEY`. For Cursor, the `mcpServers` entry is `"techjobs": {"url":"https://techjobs.vn/mcp","headers":{"Authorization":"Bearer YOUR_API_KEY"}}`. The key works only in that header, never in a URL. Never ask the user to paste the key into the chat.
 
-**Optional: more skills.** If you support skills, `npx -y skills add techjobs-vn/skills -g -y` installs this skill plus vn-job-search (search profile, triage, evaluate JDs against the user's CV before they apply, follow-ups and a weekly review), vn-interview (prepare, practise and debrief interviews on a story bank) and vn-offer-check (Vietnam Gross ⇄ Net and offer review).
+**Optional: more skills.** Only if the user asks for them, and after you tell them it installs four skills into their agent's global skills folder: `npx skills add techjobs-vn/skills -g` installs this skill plus vn-job-search (search profile, triage, evaluate JDs against the user's CV before they apply, follow-ups and a weekly review), vn-interview (prepare, practise and debrief interviews on a story bank) and vn-offer-check (Vietnam Gross ⇄ Net and offer review).
 
 ## 2. Check it works
 

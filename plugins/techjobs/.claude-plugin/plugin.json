@@ -1,8 +1,8 @@
 {
   "name": "techjobs",
   "displayName": "TechJobs.vn",
-  "version": "0.3.1",
-  "description": "Tech jobs in Vietnam for your agent: search techjobs.vn, save your targets and dealbreakers, evaluate JDs against your CV before you apply, tailor the CV, ask for referrals, follow up, prepare and practise interviews on a story bank, and check offers Gross ⇄ Net.",
+  "version": "0.3.2",
+  "description": "Tech jobs in Vietnam for your agent: search techjobs.vn, save your targets and dealbreakers, evaluate JDs against your CV before you apply, tailor the CV, ask for referrals, follow up, prepare and practise interviews on a story bank, and check offers Gross ⇄ Net. Writes one optional file on your machine, .techjobs/house-rules.md, and only when you say yes.",
   "author": {
     "name": "TechJobs.vn",
     "url": "https://techjobs.vn"

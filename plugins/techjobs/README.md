@@ -29,6 +29,12 @@ agy plugin install https://github.com/techjobs-vn/skills
 - No skill runs code on your machine. `vn-offer-check` works the arithmetic from the dated rates in its reference file.
 - The skills never apply, submit or send anything on your behalf; they draft and you decide.
 
+## Files on your machine
+
+- Installing the plugin adds the TechJobs MCP server through the plugin's own `.mcp.json`. The skills do not install other plugins, marketplaces or skills, and do not add hooks.
+- Optional house rules: the job-search, interview and offer skills read `.techjobs/house-rules.md` in your project and `~/.techjobs/house-rules.md` if they exist. The agent creates or changes that file only when you ask it to, after showing you the exact lines and getting your yes. You can edit or delete it any time.
+- The skills never edit `AGENTS.md`, `CLAUDE.md` or another agent's settings. When the `techjobs` skill runs in an agent that does not have TechJobs yet, it shows you the command that adds the MCP server and runs it only after you say yes.
+
 ## Links
 
 - Documentation: https://techjobs.vn/mcp/setup#claude

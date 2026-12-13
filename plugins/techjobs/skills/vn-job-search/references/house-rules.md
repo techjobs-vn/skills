@@ -45,7 +45,7 @@ The file is plain text on disk: no passwords, tokens or personal data in it.
 
 ## Agents that do not load this skill
 
-Add one line to the file that agent already reads (`AGENTS.md`, `CLAUDE.md`, `.cursor/rules`, `GEMINI.md`…): "Before any job-search work, read `.techjobs/house-rules.md` (else `~/.techjobs/house-rules.md`) if it exists and follow it."
+Never edit another agent's instruction files (`AGENTS.md`, `CLAUDE.md`, `.cursor/rules`, `GEMINI.md`…) yourself. If the user asks how to make such an agent follow their house rules, give them this line to add themselves: "Before any job-search work, read `.techjobs/house-rules.md` (else `~/.techjobs/house-rules.md`) if it exists and follow it."
 
 ## Done when
 
