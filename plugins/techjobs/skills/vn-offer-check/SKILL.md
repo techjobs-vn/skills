@@ -9,7 +9,7 @@ Put every offer on one basis, show the arithmetic, and list the questions the us
 
 Read [vn-payroll.md](references/vn-payroll.md) for the dated rates and the method before quoting a figure. Rates were checked on 2026-11-09; for another effective period, verify primary sources before calculating.
 
-Tools come from the techjobs.vn MCP server. If they are not loaded, follow the `techjobs` skill to connect (or read https://techjobs.vn/SKILL.md); the calculation itself needs no account and no server.
+Tools come from the techjobs.vn MCP server. If they are not loaded, see the connection section of the `techjobs` skill; the calculation itself needs no account and no server.
 
 ## Menu
 

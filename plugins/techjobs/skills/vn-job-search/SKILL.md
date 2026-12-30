@@ -7,7 +7,7 @@ description: Run a disciplined tech job search in Vietnam on techjobs.vn data �
 
 A filter before the user applies, not a spray of applications. Every job either earns an **apply** with evidence from the CV, or gets a clear **skip** with the reason. The agent never submits an application or sends a message on its own; the user clicks apply.
 
-Tools come from the techjobs.vn MCP server (`search_jobs`, `get_job`, …). If they are not loaded, follow the `techjobs` skill to connect first (or read https://techjobs.vn/SKILL.md); until then, use its REST fallback for search. Tools marked "Requires techjobs.vn sign-in" are optional: search, triage and evaluation work without an account, but nothing is saved.
+Tools come from the techjobs.vn MCP server (`search_jobs`, `get_job`, …). If they are not loaded, see the connection section of the `techjobs` skill; until then, use its REST fallback for search. Tools marked "Requires techjobs.vn sign-in" are optional: search, triage and evaluation work without an account, but nothing is saved.
 
 ## Menu
 

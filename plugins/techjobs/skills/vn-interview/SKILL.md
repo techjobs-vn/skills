@@ -7,7 +7,7 @@ description: Prepare, practise and debrief tech job interviews in Vietnam with t
 
 Three modes on one story bank: **prepare** a round, **practise** it, **debrief** it after. The user's own words and CV are the only source of facts; you structure, question and give feedback. You never answer for the user in practice, and you never contact the employer.
 
-Tools come from the techjobs.vn MCP server. If they are not loaded, follow the `techjobs` skill to connect first (or read https://techjobs.vn/SKILL.md). Most tools here need the user signed in to techjobs.vn; without it, run the same steps in chat and keep the stories in the conversation.
+Tools come from the techjobs.vn MCP server. If they are not loaded, see the connection section of the `techjobs` skill. Most tools here need the user signed in to techjobs.vn; without it, run the same steps in chat and keep the stories in the conversation.
 
 Interviews at Vietnamese companies are often in Vietnamese with technical terms in English, and at foreign companies in English: practise in the language of the real round.
 
