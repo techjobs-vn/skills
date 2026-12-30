@@ -23,9 +23,9 @@ Add the plugin from the Claude directory, then ask, for example: "Find 5 senior 
 
 ## Files on your machine
 
-- Installing the plugin adds the TechJobs MCP server through the plugin's own `.mcp.json`. The skills do not install other plugins, marketplaces or skills, and do not add hooks.
+- The plugin connects your agent to the TechJobs server. The skills do not add other plugins or skills and run nothing in the background.
 - Optional house rules: the job-search, interview and offer skills read `.techjobs/house-rules.md` in your project and `~/.techjobs/house-rules.md` if they exist. The agent creates or changes that file only when you ask it to, after showing you the exact lines and getting your yes. You can edit or delete it any time.
-- The skills never edit `AGENTS.md`, `CLAUDE.md` or any agent's settings, and never run install commands.
+- The skills never change your agent's own instructions or settings.
 
 ## Links
 
