@@ -25,9 +25,9 @@ export const RATES = {
   socialInsurance: 0.08,
   healthInsurance: 0.015,
   unemploymentInsurance: 0.01,
-  // Social + health insurance base is capped at 20 × the reference salary (lương cơ sở 2,530,000).
-  socialHealthCap: 20 * 2_530_000,
-  // Unemployment insurance base is capped at 20 × the regional minimum wage.
+  // Social + health and unemployment bases are capped at these multiples of the reference salary and regional minimum wage.
+  capMonths: { socialHealth: 20, unemployment: 20 },
+  referenceSalary: 2_530_000,
   regionalMinWage: { 1: 5_310_000, 2: 4_730_000, 3: 4_140_000, 4: 3_700_000 },
   // Monthly progressive PIT on taxable income: [upper bound, rate].
   brackets: [
@@ -62,8 +62,8 @@ function validate(amount, { dependents = 0, region = 1, insuranceBase } = {}) {
 export function fromGross(gross, { dependents = 0, region = 1, insuranceBase } = {}) {
   validate(gross, { dependents, region, insuranceBase });
   const base = insuranceBase ?? gross;
-  const socialHealthBase = Math.min(base, RATES.socialHealthCap);
-  const unemploymentBase = Math.min(base, 20 * RATES.regionalMinWage[region]);
+  const socialHealthBase = Math.min(base, RATES.capMonths.socialHealth * RATES.referenceSalary);
+  const unemploymentBase = Math.min(base, RATES.capMonths.unemployment * RATES.regionalMinWage[region]);
   const insurance = {
     social: socialHealthBase * RATES.socialInsurance,
     health: socialHealthBase * RATES.healthInsurance,
@@ -112,9 +112,11 @@ export function parseArgs(argv) {
     const eq = token.indexOf("=");
     const name = eq === -1 ? token.slice(2) : token.slice(2, eq);
     if (FLAG_OPTIONS.has(name)) {
+      if (Object.hasOwn(args, name)) throw new ArgError(`Option --${name} was given more than once.`);
       if (eq !== -1) throw new ArgError(`Option --${name} takes no value.`);
       args[name] = true;
     } else if (VALUE_OPTIONS.has(name)) {
+      if (Object.hasOwn(args, name)) throw new ArgError(`Option --${name} was given more than once.`);
       let raw;
       if (eq !== -1) raw = token.slice(eq + 1);
       else if (argv[i + 1] === undefined || argv[i + 1].startsWith("--")) {

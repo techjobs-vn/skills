@@ -35,19 +35,33 @@ describe("tools/gross-net.mjs stays in step with vn-payroll.md", () => {
       md.indexOf("## Personal income tax on salary"),
       md.indexOf("## Compulsory insurance, employee share"),
     );
-    const brackets = [...section.matchAll(/^\s*\|\s*([^|]+?)\s*\|\s*([\d.]+)%\s*\|\s*$/gm)].map(([, range, rate]) => {
+    const rows = [...section.matchAll(/^\s*\|\s*([^|]+?)\s*\|\s*([\d.]+)%\s*\|\s*$/gm)].map(([, range, rate]) => {
+      let lower;
       let upper;
-      if (range.startsWith("up to ")) upper = million(range.slice("up to ".length, -" million".length));
-      else if (range.startsWith("above ")) upper = Infinity;
-      else {
+      if (range.startsWith("up to ")) {
+        lower = 0;
+        upper = million(range.slice("up to ".length, -" million".length));
+      } else if (range.startsWith("above ")) {
+        lower = million(range.slice("above ".length, -" million".length));
+        upper = Infinity;
+      } else {
         const bounds = range.match(/^([\d.]+)–([\d.]+) million$/);
         assert.ok(bounds, `unrecognized bracket row: ${range}`);
+        lower = million(bounds[1]);
         upper = million(bounds[2]);
       }
-      return [upper, Number(rate) / 100];
+      return { lower, upper, rate: Number(rate) / 100 };
     });
-    assert.ok(brackets.length > 0, "vn-payroll.md lists no PIT brackets");
-    assert.deepEqual(RATES.brackets, brackets);
+    assert.ok(rows.length > 0, "vn-payroll.md lists no PIT brackets");
+    assert.deepEqual(
+      RATES.brackets,
+      rows.map(({ upper, rate }) => [upper, rate]),
+    );
+    let previousUpper = 0;
+    for (const { lower, upper } of rows) {
+      assert.equal(lower, previousUpper, `bracket ${lower}–${upper} does not start at the previous upper bound ${previousUpper}`);
+      previousUpper = upper;
+    }
   });
 
   it("matches insurance shares, caps and regional minimum wages", () => {
@@ -59,12 +73,19 @@ describe("tools/gross-net.mjs stays in step with vn-payroll.md", () => {
     assert.equal(RATES.healthInsurance, Number(health) / 100);
     assert.equal(RATES.unemploymentInsurance, Number(unemployment) / 100);
 
-    const [, cap, reference] = match(
-      /social \+ health: 20 × reference salary = ([\d,]+) \(reference salary ([\d,]+)/,
+    const [, socialHealthMonths, cap, reference] = match(
+      /social \+ health: (\d+) × reference salary = ([\d,]+) \(reference salary ([\d,]+)/,
       "the social and health cap",
     );
-    assert.equal(RATES.socialHealthCap, vnd(cap));
-    assert.equal(RATES.socialHealthCap, 20 * vnd(reference));
+    assert.equal(RATES.capMonths.socialHealth, Number(socialHealthMonths));
+    assert.equal(RATES.referenceSalary, vnd(reference));
+    assert.equal(RATES.capMonths.socialHealth * RATES.referenceSalary, vnd(cap));
+
+    const [, unemploymentMonths] = match(
+      /unemployment: (\d+) × regional minimum wage/,
+      "the unemployment cap",
+    );
+    assert.equal(RATES.capMonths.unemployment, Number(unemploymentMonths));
 
     const [, r1, r2, r3, r4] = match(
       /region I ([\d,]+); II ([\d,]+); III ([\d,]+); IV ([\d,]+)/,

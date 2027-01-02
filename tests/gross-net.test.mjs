@@ -116,6 +116,22 @@ describe("command line", () => {
     }
   });
 
+  it("rejects a repeated option instead of using the last value", () => {
+    for (const args of [
+      ["--gross", "40000000", "--gross", "50000000", "--json"],
+      ["--gross=40000000", "--gross", "50000000", "--json"],
+      ["--gross", "40000000", "--json", "--json"],
+    ]) {
+      const run = spawnSync(process.execPath, [SCRIPT, ...args], { encoding: "utf8" });
+      assert.equal(run.status, 1);
+      assert.equal(run.stdout, "");
+      const [first] = run.stderr.split("\n");
+      assert.match(first, /--(gross|json)/);
+      assert.match(run.stderr, /Usage:/);
+      assert.doesNotMatch(run.stderr, /at parseArgs|ArgError:|\n\s+at /);
+    }
+  });
+
   it("accepts the --option=value form for every option that takes a value", () => {
     const spaced = execFileSync(
       process.execPath,
