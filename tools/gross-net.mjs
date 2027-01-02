@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // Gross ⇄ Net ordinary resident payroll in Vietnam (Vietnamese employee, labour contract ≥ 3 months).
-// Rates: see ../references/vn-payroll.md. Update RATES, AS_OF and VERIFIED_ON together when the law changes.
+// Rates: see plugins/techjobs/skills/vn-offer-check/references/vn-payroll.md. Update RATES, AS_OF and VERIFIED_ON together when the law changes.
 // No dependencies; Node 18+.
 
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 // Date the newest rate below took effect.
-const AS_OF = "2026-07-01";
+export const AS_OF = "2026-07-01";
 // Date the rates were last checked against primary sources.
 export const VERIFIED_ON = "2026-11-09";
 
@@ -18,16 +18,16 @@ const USAGE = `Usage: node gross-net.mjs (--gross N | --net N) [options]   (VND 
   --insurance-base N  salary declared for insurance, when lower than gross (default: gross)
   --json              machine-readable output`;
 
-const RATES = {
+export const RATES = {
   personalDeduction: 15_500_000,
   dependentDeduction: 6_200_000,
   // Employee shares of compulsory insurance.
   socialInsurance: 0.08,
   healthInsurance: 0.015,
   unemploymentInsurance: 0.01,
-  // Social + health insurance base is capped at 20 × the reference salary (lương cơ sở 2,530,000).
-  socialHealthCap: 20 * 2_530_000,
-  // Unemployment insurance base is capped at 20 × the regional minimum wage.
+  // Social + health and unemployment bases are capped at these multiples of the reference salary and regional minimum wage.
+  capMonths: { socialHealth: 20, unemployment: 20 },
+  referenceSalary: 2_530_000,
   regionalMinWage: { 1: 5_310_000, 2: 4_730_000, 3: 4_140_000, 4: 3_700_000 },
   // Monthly progressive PIT on taxable income: [upper bound, rate].
   brackets: [
@@ -62,8 +62,8 @@ function validate(amount, { dependents = 0, region = 1, insuranceBase } = {}) {
 export function fromGross(gross, { dependents = 0, region = 1, insuranceBase } = {}) {
   validate(gross, { dependents, region, insuranceBase });
   const base = insuranceBase ?? gross;
-  const socialHealthBase = Math.min(base, RATES.socialHealthCap);
-  const unemploymentBase = Math.min(base, 20 * RATES.regionalMinWage[region]);
+  const socialHealthBase = Math.min(base, RATES.capMonths.socialHealth * RATES.referenceSalary);
+  const unemploymentBase = Math.min(base, RATES.capMonths.unemployment * RATES.regionalMinWage[region]);
   const insurance = {
     social: socialHealthBase * RATES.socialInsurance,
     health: socialHealthBase * RATES.healthInsurance,
@@ -99,12 +99,37 @@ export function fromNet(net, opts = {}) {
   return fromGross(Math.ceil(hi), opts);
 }
 
-function parseArgs(argv) {
+const VALUE_OPTIONS = new Set(["gross", "net", "dependents", "region", "insurance-base"]);
+const FLAG_OPTIONS = new Set(["json", "help"]);
+
+class ArgError extends Error {}
+
+export function parseArgs(argv) {
   const args = {};
   for (let i = 0; i < argv.length; i++) {
-    const key = argv[i].replace(/^--/, "");
-    if (key === "json" || key === "help") args[key] = true;
-    else args[key] = Number(argv[++i]);
+    const token = argv[i];
+    if (!token.startsWith("--")) throw new ArgError(`Unexpected argument: ${token}`);
+    const eq = token.indexOf("=");
+    const name = eq === -1 ? token.slice(2) : token.slice(2, eq);
+    if (FLAG_OPTIONS.has(name)) {
+      if (Object.hasOwn(args, name)) throw new ArgError(`Option --${name} was given more than once.`);
+      if (eq !== -1) throw new ArgError(`Option --${name} takes no value.`);
+      args[name] = true;
+    } else if (VALUE_OPTIONS.has(name)) {
+      if (Object.hasOwn(args, name)) throw new ArgError(`Option --${name} was given more than once.`);
+      let raw;
+      if (eq !== -1) raw = token.slice(eq + 1);
+      else if (argv[i + 1] === undefined || argv[i + 1].startsWith("--")) {
+        throw new ArgError(`Option --${name} needs a value.`);
+      } else raw = argv[++i];
+      const value = Number(raw);
+      if (raw.trim() === "" || !Number.isFinite(value)) {
+        throw new ArgError(`Option --${name} needs a number, got "${raw}".`);
+      }
+      args[name] = value;
+    } else {
+      throw new ArgError(`Unknown option: --${name}`);
+    }
   }
   return args;
 }
@@ -124,7 +149,14 @@ function isMain() {
 }
 
 function main() {
-  const a = parseArgs(process.argv.slice(2));
+  let a;
+  try {
+    a = parseArgs(process.argv.slice(2));
+  } catch (error) {
+    if (!(error instanceof ArgError)) throw error;
+    console.error(`${error.message}\n\n${USAGE}`);
+    return 1;
+  }
   if (a.help) {
     console.log(USAGE);
     return 0;

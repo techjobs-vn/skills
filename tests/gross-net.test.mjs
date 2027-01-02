@@ -83,4 +83,69 @@ describe("command line", () => {
       assert.match(run.stderr, /^Usage:/);
     }
   });
+
+  it("rejects an unknown option instead of ignoring it", () => {
+    const run = spawnSync(process.execPath, [SCRIPT, "--gross", "40000000", "--dependants", "2", "--json"], { encoding: "utf8" });
+    assert.equal(run.status, 1);
+    assert.equal(run.stdout, "");
+    const [first] = run.stderr.split("\n");
+    assert.match(first, /--dependants/);
+    assert.match(run.stderr, /Usage:/);
+    assert.doesNotMatch(run.stderr, /at parseArgs|ArgError:|\n\s+at /);
+  });
+
+  it("rejects a stray argument instead of ignoring it", () => {
+    const run = spawnSync(process.execPath, [SCRIPT, "--gross", "40000000", "40000000", "--json"], { encoding: "utf8" });
+    assert.equal(run.status, 1);
+    assert.equal(run.stdout, "");
+    const [first] = run.stderr.split("\n");
+    assert.match(first, /40000000/);
+    assert.match(run.stderr, /Usage:/);
+    assert.doesNotMatch(run.stderr, /at parseArgs|ArgError:|\n\s+at /);
+  });
+
+  it("names an option whose value is missing", () => {
+    for (const args of [["--gross", "40000000", "--dependents"], ["--gross", "40000000", "--region", "--json"]]) {
+      const run = spawnSync(process.execPath, [SCRIPT, ...args], { encoding: "utf8" });
+      assert.equal(run.status, 1);
+      assert.equal(run.stdout, "");
+      const [first] = run.stderr.split("\n");
+      assert.match(first, /--(dependents|region)/);
+      assert.match(run.stderr, /Usage:/);
+      assert.doesNotMatch(run.stderr, /at parseArgs|ArgError:|\n\s+at /);
+    }
+  });
+
+  it("rejects a repeated option instead of using the last value", () => {
+    for (const args of [
+      ["--gross", "40000000", "--gross", "50000000", "--json"],
+      ["--gross=40000000", "--gross", "50000000", "--json"],
+      ["--gross", "40000000", "--json", "--json"],
+    ]) {
+      const run = spawnSync(process.execPath, [SCRIPT, ...args], { encoding: "utf8" });
+      assert.equal(run.status, 1);
+      assert.equal(run.stdout, "");
+      const [first] = run.stderr.split("\n");
+      assert.match(first, /--(gross|json)/);
+      assert.match(run.stderr, /Usage:/);
+      assert.doesNotMatch(run.stderr, /at parseArgs|ArgError:|\n\s+at /);
+    }
+  });
+
+  it("accepts the --option=value form for every option that takes a value", () => {
+    const spaced = execFileSync(
+      process.execPath,
+      [SCRIPT, "--gross", "40000000", "--dependents", "2", "--region", "2", "--insurance-base", "30000000", "--json"],
+      { encoding: "utf8" },
+    );
+    const joined = execFileSync(
+      process.execPath,
+      [SCRIPT, "--gross=40000000", "--dependents=2", "--region=2", "--insurance-base=30000000", "--json"],
+      { encoding: "utf8" },
+    );
+    assert.equal(joined, spaced);
+    const netSpaced = execFileSync(process.execPath, [SCRIPT, "--net", "30000000", "--json"], { encoding: "utf8" });
+    const netJoined = execFileSync(process.execPath, [SCRIPT, "--net=30000000", "--json"], { encoding: "utf8" });
+    assert.equal(netJoined, netSpaced);
+  });
 });
